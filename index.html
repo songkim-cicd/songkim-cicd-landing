@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>songkim-cicd · 소스, CI, 이미지, 배포를 바이너리 하나로</title>
+<meta name="description" content="GitLab, GitLab CI, Harbor, Argo CD 가 하던 일을 Rust 바이너리 하나로. 작게 시작하고, 커지면 영역별로 옮겨서 이어 써요.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로</a>
+<header class="top">
+  <div class="wrap row">
+    <a class="brand" href="./"><span class="logo" aria-hidden="true">sc</span> songkim-cicd</a>
+    <nav aria-label="페이지 안 이동">
+      <a href="#areas">기능</a>
+      <a href="#groups">그룹</a>
+      <a href="#grow">커지면</a>
+      <a href="#specs">사양</a>
+      <a class="btn sm" href="install.md">설치하기</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero wrap">
+  <p class="eyebrow">셀프 호스팅 DevOps · 서버 한 대 + 쿠버네티스 클러스터 하나</p>
+  <h1>소스, CI, 이미지, 배포를<br>바이너리 하나로.</h1>
+  <p class="lead">GitLab, GitLab CI, Harbor, Argo CD 가 하던 일을 약 7MB 짜리 Rust 바이너리 하나가 해요. 작은 팀은 이것 하나로 시작하고, 커지면 필요한 영역부터 원래 쓰던 도구로 옮겨서 이어 써요.</p>
+  <div class="cta">
+    <a class="btn" href="install.md">설치하기</a>
+    <a class="btn ghost" href="install.md#먼저-구경만">docker compose 로 구경하기</a>
+  </div>
+  <figure class="shot hero-shot">
+    <img src="images/v17-01-source.webp" width="1360" height="900" alt="소스 화면: 그룹별로 레포지토리, 파이프라인 상태, 배포 상태가 한 목록에 보여요">
+  </figure>
+</section>
+
+<section id="areas" class="wrap">
+  <h2>네 가지 영역, 한 화면 흐름</h2>
+  <p class="sub">어느 화면에서든 위쪽 흐름 막대로 <b>소스 → CI → 이미지 → 배포 → 모니터링</b> 을 오가요. 각 영역이 무엇을 대신하는지, 나중에 어디로 옮길 수 있는지 함께 적었어요.</p>
+
+  <div class="area">
+    <div class="text">
+      <p class="tag">소스코드 <span>GitLab · GitHub 역할</span></p>
+      <h3>Git 레포지토리</h3>
+      <p>커밋, 브랜치, 태그, 파일, 비교를 웹에서 봐요. <code>git push</code> 하면 파이프라인이 돌고, 레포지토리는 그룹에 들어가서 그룹 멤버 권한과 변수를 같이 써요. git bundle, zip, tar.gz 로 내보내고 다른 서버에서 가져올 수 있어요.</p>
+      <p class="move">커지면 → GitLab / GitHub 로 모든 브랜치와 태그를 push (강제 push·삭제 없음)</p>
+    </div>
+    <figure class="shot"><img src="images/v17-02-repo.webp" width="1360" height="900" alt="레포지토리 화면: 파일 목록, 최근 커밋, 파이프라인 상태" loading="lazy"></figure>
+  </div>
+
+  <div class="area flip">
+    <div class="text">
+      <p class="tag">CI <span>GitLab CI · GitHub Actions 역할</span></p>
+      <h3>push 하면 파이프라인</h3>
+      <p><code>.gitlab-ci.yml</code> 문법(stages, rules, needs, extends, parallel matrix, 수동 job)을 그대로 읽어요. job 은 클러스터 안의 Pod 로 돌고, 이미지는 rootless BuildKit 과 레지스트리 캐시로 빌드해요. 로그는 실시간.</p>
+      <p class="move">커지면 → GitLab CI 는 파일을 거의 그대로, GitHub Actions 는 workflow 로 바꿔서 받기</p>
+    </div>
+    <figure class="shot"><img src="images/v17-03-pipeline.webp" width="1360" height="900" alt="파이프라인 화면: stage 별 job 과 실시간 로그" loading="lazy"></figure>
+  </div>
+
+  <div class="area">
+    <div class="text">
+      <p class="tag">이미지 <span>Harbor 역할</span></p>
+      <h3>내장 OCI 레지스트리</h3>
+      <p>폴더 → 레포지토리 → 아티팩트(태그) 순서로 봐요. 레이어, 빌드 히스토리, Pull 수, 멀티 플랫폼, 오래된 태그 자동 정리. 클러스터 노드는 읽기 전용 자격증명으로만 pull 해요. 이미지를 tar 로 내보내고 가져올 수도 있어요.</p>
+      <p class="move">커지면 → Harbor 나 다른 OCI 레지스트리로 태그를 골라 복사 (있는 레이어는 건너뜀)</p>
+    </div>
+    <figure class="shot"><img src="images/v17-04-registry.webp" width="1360" height="900" alt="이미지 레포지토리 화면: 태그와 크기, Pull 수" loading="lazy"></figure>
+  </div>
+
+  <div class="area flip">
+    <div class="text">
+      <p class="tag">배포 (CD) <span>Argo CD 역할</span></p>
+      <h3>kustomize 레포지토리가 곧 배포 상태</h3>
+      <p>빌드가 끝나면 새 이미지 태그를 배포 설정 레포지토리에 커밋하고 클러스터에 맞춰요. 리소스 트리, Git↔클러스터 Diff, Sync 기록, 롤백, 자동 Sync, 드리프트 감시까지.</p>
+      <p class="move">커지면 → Argo CD Application · AppProject YAML 로 받기 (환경마다 다른 클러스터 지정)</p>
+    </div>
+    <figure class="shot"><img src="images/v17-05-cd.webp" width="1360" height="900" alt="배포 상세 화면: Health, Sync 상태와 리소스 트리" loading="lazy"></figure>
+  </div>
+
+  <div class="area">
+    <div class="text">
+      <p class="tag">모니터링</p>
+      <h3>노드, 네임스페이스, Pod</h3>
+      <p>CPU, 메모리, 재시작과 최근 6시간 그래프. 네임스페이스를 누르면 그 그룹만 걸러 봐요. 실패, 배포, 드리프트는 Slack, Discord, Telegram, 웹훅으로 알려요.</p>
+    </div>
+    <figure class="shot"><img src="images/v17-06-monitor.webp" width="1360" height="900" alt="모니터링 화면: 노드와 네임스페이스 사용량 그래프" loading="lazy"></figure>
+  </div>
+</section>
+
+<section id="groups" class="band">
+  <div class="wrap">
+    <h2>그룹 = 네임스페이스 + 소스코드 + 이미지 + 배포 설정</h2>
+    <p class="sub">서비스 하나에 필요한 것을 그룹 하나로 묶어요. 멤버 권한(Owner, Developer, Viewer)과 CI 변수도 그룹에서 정해요.</p>
+    <div class="cols">
+      <div class="card"><b>소스코드</b><p>앱 레포지토리. push 하면 빌드하고 이미지 태그를 올려요.</p></div>
+      <div class="card"><b>이미지</b><p>그 레포지토리가 만든 이미지. 지금 배포 중인 태그가 표시돼요.</p></div>
+      <div class="card"><b>배포 설정</b><p>kustomize 레포지토리. 경로 하나가 네임스페이스 하나예요.</p></div>
+      <div class="card"><b>네임스페이스</b><p>dev, prod 처럼 환경별로. 모니터링도 여기 기준으로 걸러요.</p></div>
+    </div>
+    <figure class="shot"><img src="images/v17-07-group.webp" width="1360" height="900" alt="그룹 화면: 소스코드, 이미지, 배포 설정, 네임스페이스를 한 번에" loading="lazy"></figure>
+  </div>
+</section>
+
+<section id="grow" class="wrap">
+  <h2>작게 시작하고, 커지면 나눠요</h2>
+  <p class="sub">처음부터 도구 네 개와 클러스터 여러 개를 운영할 필요는 없어요. 팀과 서비스가 커지는 만큼만 떼어내면 돼요. 옮기는 동안 여기서는 아무것도 지우지 않으니 그대로 계속 쓸 수 있어요.</p>
+  <ol class="steps">
+    <li>
+      <span class="n">1</span>
+      <h3>서버 하나, 클러스터 하나</h3>
+      <p>songkim-cicd 하나가 소스, CI, 이미지, 배포를 다 맡아요. 클러스터 하나에 dev, prod 네임스페이스를 나눠 써요.</p>
+    </li>
+    <li>
+      <span class="n">2</span>
+      <h3>클러스터를 나눌 때</h3>
+      <p>Argo CD 로 받을 때 <code>prod=https://prod-api:6443</code> 처럼 환경마다 클러스터를 정하면, 경로나 네임스페이스 이름을 보고 앱마다 맞는 클러스터로 보내는 Application 이 만들어져요.</p>
+    </li>
+    <li>
+      <span class="n">3</span>
+      <h3>영역별로 원래 도구로</h3>
+      <p>소스와 CI 는 GitLab 이나 GitHub, 이미지는 Harbor, 배포는 Argo CD. 그룹 화면의 <b>외부 도구로 이어 쓰기</b> 에서 영역마다 따로, 원할 때 옮겨요.</p>
+    </li>
+  </ol>
+  <figure class="shot"><img src="images/v17-08-move.webp" width="1360" height="900" alt="외부 도구로 이어 쓰기 화면: 소스코드, CI, 이미지, 배포 네 영역과 Argo CD YAML 결과" loading="lazy"></figure>
+  <table class="map">
+    <thead><tr><th>영역</th><th>여기서는</th><th>옮겨 갈 곳</th><th>옮기는 방법</th></tr></thead>
+    <tbody>
+      <tr><td>소스코드</td><td>내장 Git</td><td>GitLab, GitHub, Gitea</td><td>모든 브랜치·태그 push</td></tr>
+      <tr><td>CI</td><td>.gitlab-ci.yml 실행</td><td>GitLab CI, GitHub Actions</td><td>.gitlab-ci.yml 그대로 + 빌드 스크립트, 또는 workflow 변환</td></tr>
+      <tr><td>이미지</td><td>내장 OCI 레지스트리</td><td>Harbor, 아무 OCI 레지스트리</td><td>태그 골라 직접 복사</td></tr>
+      <tr><td>배포</td><td>kustomize Sync</td><td>Argo CD</td><td>Application · AppProject YAML</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>새 레포지토리 마법사</h2>
+    <p class="sub">Java(Spring Boot), Node.js, Rust, Python, Go 중 하나를 고르면 소스코드 레포지토리, 배포 설정 레포지토리, 파이프라인을 만들고 첫 배포까지 해요. 소스코드 없이 <code>nginx</code>, <code>redis</code> 같은 공개 이미지만 배포할 수도 있어요.</p>
+    <figure class="shot"><img src="images/v17-09-wizard.webp" width="1360" height="900" alt="새 레포지토리 마법사 화면" loading="lazy"></figure>
+  </div>
+</section>
+
+<section id="specs" class="wrap">
+  <h2>가볍게</h2>
+  <dl class="specs">
+    <div><dt>약 7MB</dt><dd>Rust 바이너리 하나, 웹 UI 내장</dd></div>
+    <div><dt>수 MB</dt><dd>대기 중 메모리, CPU 거의 0</dd></div>
+    <div><dt>폴더 하나</dt><dd>git, 레지스트리, 로그, SQLite</dd></div>
+    <div><dt>15개 언어</dt><dd>라이트·다크 테마, 오른쪽→왼쪽 언어</dd></div>
+  </dl>
+  <figure class="shot"><img src="images/v17-10-dark.webp" width="1360" height="900" alt="다크 모드 소스 화면" loading="lazy"></figure>
+</section>
+
+<section class="wrap last">
+  <h2>레포지토리</h2>
+  <table class="map">
+    <tbody>
+      <tr><td><code>songkim-cicd-core</code></td><td>서버(Rust) + 웹 UI(React/TS/Tailwind), Dockerfile, docker compose 데모</td></tr>
+      <tr><td><code>songkim-cicd-helm</code></td><td>클러스터 설치용 Helm 차트</td></tr>
+      <tr><td><code>songkim-cicd-kustomize</code></td><td>같은 설치를 kustomize 로</td></tr>
+      <tr><td><code>songkim-cicd-landing</code></td><td>이 사이트 (이 페이지도 songkim-cicd Pages 가 보여주고 있어요)</td></tr>
+    </tbody>
+  </table>
+  <div class="cta">
+    <a class="btn" href="install.md">설치하기</a>
+    <a class="btn ghost" href="index.md">텍스트 버전</a>
+  </div>
+</section>
+</main>
+
+<footer class="wrap foot">songkim-cicd · 바이너리 하나로 시작해서, 커지면 원래 도구로.</footer>
+</body>
+</html>

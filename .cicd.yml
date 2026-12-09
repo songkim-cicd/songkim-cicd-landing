@@ -1,0 +1,3 @@
+# This repo is a Pages site: cicd serves it at /pages/songkim-cicd-landing/
+# (markdown is rendered, images are served as is). Every push to main updates it.
+pages: {}
