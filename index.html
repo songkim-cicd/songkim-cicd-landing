@@ -3,49 +3,177 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>songkim-cicd · 소스, CI, 이미지, 배포를 바이너리 하나로</title>
-<meta name="description" content="GitLab, GitLab CI, Harbor, Argo CD 가 하던 일을 Rust 바이너리 하나로. 작게 시작하고, 커지면 영역별로 옮겨서 이어 써요.">
+<title>songkim-cicd · 작지만 빠진 것 없는 GitOps CI/CD</title>
+<meta name="description" content="소스, CI, 이미지 레지스트리, GitOps 배포를 Rust 바이너리 하나로. 강의와 개인 프로젝트, 작은 팀을 위한 셀프 호스팅 CI/CD. 멀티 클러스터 지원.">
+<meta property="og:title" content="songkim-cicd · 작지만 빠진 것 없는 GitOps CI/CD">
+<meta property="og:description" content="git push 부터 클러스터 배포까지, 바이너리 하나로. 강의 · 개인 프로젝트 · 작은 팀을 위한 GitOps.">
+<meta property="og:image" content="images/v17-01-source.webp">
+<meta name="theme-color" content="#0c0c10">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#main">본문으로</a>
+
 <header class="top">
   <div class="wrap row">
-    <a class="brand" href="./"><span class="logo" aria-hidden="true">sc</span> songkim-cicd</a>
+    <a class="brand" href="./"><span class="logo" aria-hidden="true">sc</span> songkim-cicd <span class="ver">0.1.0</span></a>
     <nav aria-label="페이지 안 이동">
-      <a href="#areas">기능</a>
-      <a href="#groups">그룹</a>
-      <a href="#grow">커지면</a>
-      <a href="#specs">사양</a>
-      <a class="btn sm" href="install.md">설치하기</a>
+      <a href="#gitops">GitOps</a>
+      <a href="#learn">강의용</a>
+      <a href="#multi">멀티 클러스터</a>
+      <a href="#tour">둘러보기</a>
+      <a href="#compare">비교</a>
+      <a class="btn sm" href="#install">설치하기</a>
     </nav>
   </div>
 </header>
 
 <main id="main">
-<section class="hero wrap">
-  <p class="eyebrow">셀프 호스팅 DevOps · 서버 한 대 + 쿠버네티스 클러스터 하나</p>
-  <h1>소스, CI, 이미지, 배포를<br>바이너리 하나로.</h1>
-  <p class="lead">GitLab, GitLab CI, Harbor, Argo CD 가 하던 일을 약 7MB 짜리 Rust 바이너리 하나가 해요. 작은 팀은 이것 하나로 시작하고, 커지면 필요한 영역부터 원래 쓰던 도구로 옮겨서 이어 써요.</p>
-  <div class="cta">
-    <a class="btn" href="install.md">설치하기</a>
-    <a class="btn ghost" href="install.md#먼저-구경만">docker compose 로 구경하기</a>
+
+<!-- ============================================================ hero -->
+<section class="hero">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow"><span class="dot"></span> 강의 · 개인 프로젝트 · 작은 팀을 위한 셀프 호스팅</p>
+    <h1>작지만 빠진 것 없는<br><span class="grad">GitOps CI/CD.</span></h1>
+    <p class="lead">소스, CI, 이미지 레지스트리, GitOps 배포가 <b>Rust 바이너리 하나</b>에 들어 있어요. GitLab, Harbor, Argo CD 를 따로 띄우지 않고도 <code>git push</code> 부터 클러스터 배포까지, 전체 흐름을 한 화면에서 보고 배워요.</p>
+    <div class="cta">
+      <a class="btn" href="#install">5분 안에 띄우기</a>
+      <a class="btn ghost" href="https://github.com/songkim-cicd/songkim-cicd-core">GitHub 에서 보기 →</a>
+    </div>
+
+    <!-- CSS-only flow: one commit travelling through the whole pipeline -->
+    <div class="flow" role="img" aria-label="git push 에서 빌드, 이미지, 배포 설정 커밋, 클러스터 Sync 까지 이어지는 흐름">
+      <div class="track"><span class="pulse"></span></div>
+      <ol>
+        <li><span class="ic">⌥</span><b>git push</b><small>소스 레포지토리</small></li>
+        <li><span class="ic">▶</span><b>CI</b><small>.gitlab-ci.yml · Pod</small></li>
+        <li><span class="ic">◫</span><b>이미지</b><small>내장 OCI 레지스트리</small></li>
+        <li><span class="ic">✎</span><b>Git 커밋</b><small>kustomize 레포에 태그</small></li>
+        <li><span class="ic">⎈</span><b>Sync</b><small>main · edge · …</small></li>
+      </ol>
+    </div>
+
+    <figure class="shot hero-shot">
+      <img src="images/v17-01-source.webp" width="1360" height="900" alt="소스 화면: 그룹별로 레포지토리, 파이프라인 상태, 배포 상태가 한 목록에 보여요">
+    </figure>
   </div>
-  <figure class="shot hero-shot">
-    <img src="images/v17-01-source.webp" width="1360" height="900" alt="소스 화면: 그룹별로 레포지토리, 파이프라인 상태, 배포 상태가 한 목록에 보여요">
-  </figure>
 </section>
 
-<section id="areas" class="wrap">
-  <h2>네 가지 영역, 한 화면 흐름</h2>
-  <p class="sub">어느 화면에서든 위쪽 흐름 막대로 <b>소스 → CI → 이미지 → 배포 → 모니터링</b> 을 오가요. 각 영역이 무엇을 대신하는지, 나중에 어디로 옮길 수 있는지 함께 적었어요.</p>
+<!-- ============================================================ numbers -->
+<section class="wrap stats" aria-label="숫자로 보기">
+  <div><b>1</b><span>프로세스가 Git · CI · 레지스트리 · CD 를 모두</span></div>
+  <div><b>~11<small>MB</small></b><span>웹 UI 까지 들어간 바이너리</span></div>
+  <div><b>0</b><span>따로 띄울 DB · 캐시 (SQLite 내장)</span></div>
+  <div><b>N</b><span>클러스터, kubeconfig 로 추가</span></div>
+</section>
+
+<!-- ============================================================ gitops -->
+<section id="gitops" class="wrap sec">
+  <p class="kicker">GitOps</p>
+  <h2>Git 이 곧 배포 상태예요.</h2>
+  <p class="sub">클러스터에 직접 <code>kubectl apply</code> 하지 않아요. 빌드가 끝나면 새 이미지 태그를 <b>배포 설정 레포지토리에 커밋</b>하고, cicd 가 그 커밋을 클러스터에 맞춰요. 누가, 언제, 무엇을 배포했는지는 Git 이력이 말해 줘요.</p>
+
+  <div class="loop">
+    <div class="node src"><p class="k">소스 레포지토리</p><p>앱 코드 + <code>.gitlab-ci.yml</code></p></div>
+    <div class="arrow" aria-hidden="true"><span>빌드 · push</span></div>
+    <div class="node reg"><p class="k">레지스트리</p><p><code>web:3f2a91c</code></p></div>
+    <div class="arrow" aria-hidden="true"><span>태그 커밋</span></div>
+    <div class="node cfg"><p class="k">배포 설정 레포지토리</p><p>kustomize · <code>.cicd.yml</code></p></div>
+    <div class="arrow" aria-hidden="true"><span>Sync</span></div>
+    <div class="node k8s"><p class="k">클러스터</p><p>Synced · Healthy</p></div>
+  </div>
+
+  <div class="trio">
+    <div class="card"><h3>Diff 와 드리프트</h3><p>Git 과 클러스터를 주기적으로 비교해요. 누가 손으로 바꾸면 <b>OutOfSync</b> 로 잡고, 자동 Sync 를 켜면 되돌려요.</p></div>
+    <div class="card"><h3>리비전으로 롤백</h3><p>Sync 기록에서 예전 Git 리비전을 골라 다시 적용해요. Argo CD 처럼 자동 Sync 는 꺼지고, Git 과 달라진 상태는 OutOfSync 로 계속 보여요.</p></div>
+    <div class="card"><h3>Prune 과 리소스 트리</h3><p>Git 에서 빠진 리소스는 정리하고(PVC 는 지키고), Deployment → ReplicaSet → Pod 트리로 상태를 보여줘요.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ learn -->
+<section id="learn" class="band sec">
+  <div class="wrap">
+    <p class="kicker">강의용으로</p>
+    <h2>도구 설치가 아니라<br>흐름을 가르쳐요.</h2>
+    <p class="sub">GitOps 를 보여주려고 GitLab, Harbor, Argo CD 를 띄우다 보면 그것만으로 수업 하나가 끝나요. songkim-cicd 는 수강생 PC 의 docker compose 나 작은 클러스터 하나에서 바로 시작해요.</p>
+    <div class="grid3">
+      <div class="card big">
+        <span class="num">01</span>
+        <h3>전체 흐름이 한 화면에</h3>
+        <p>어느 화면에서든 위쪽 흐름 막대로 소스 → CI → 이미지 → 배포 → 모니터링을 오가요. "이 커밋이 지금 클러스터에 떠 있나?" 를 클릭 몇 번으로 따라가요.</p>
+      </div>
+      <div class="card big">
+        <span class="num">02</span>
+        <h3>현업 문법 그대로</h3>
+        <p><code>.gitlab-ci.yml</code> (stages, rules, needs, extends, matrix), kustomize, OCI 이미지, kubeconfig. 여기서 배운 파일이 실무에서 그대로 쓰여요.</p>
+      </div>
+      <div class="card big">
+        <span class="num">03</span>
+        <h3>졸업하면 원래 도구로</h3>
+        <p>레포지토리는 GitLab · GitHub 로, 이미지는 Harbor 로, 배포는 Argo CD Application YAML 로 내보내요. 배운 구조 그대로 이어서 써요.</p>
+      </div>
+    </div>
+    <ul class="chips" aria-label="함께 들어 있는 것">
+      <li>새 레포지토리 마법사 (Spring Boot · Node · Rust · Python · Go)</li>
+      <li>그룹 · 멤버 권한</li>
+      <li>CI/CD 변수</li>
+      <li>Pages 문서 사이트</li>
+      <li>15개 언어 UI</li>
+      <li>라이트 · 다크</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ multi-cluster -->
+<section id="multi" class="wrap sec split">
+  <div>
+    <p class="kicker">멀티 클러스터 <span class="new">0.1.0</span></p>
+    <h2>클러스터 하나로 시작하고,<br>필요하면 더 붙여요.</h2>
+    <p class="sub">cicd 가 떠 있는 클러스터가 <code>main</code> 이에요. 서버 설정에서 kubeconfig 를 넣으면 다른 클러스터가 배포 대상이 돼요. 원격 클러스터에 따로 설치할 건 없어요 (Argo CD 의 <code>cluster add</code> 처럼).</p>
+    <ul class="checks">
+      <li>앱마다 <code>cluster:</code> 한 줄, 생략하면 main</li>
+      <li>상태 · Diff · 드리프트 · 로그 · 모니터링 · 알림이 그 클러스터를 따라가요</li>
+      <li>클러스터마다 "노드가 보는 레지스트리 주소" 로 이미지 태그를 커밋</li>
+      <li>Argo CD 로 내보낼 때도 등록한 클러스터 주소 그대로</li>
+    </ul>
+  </div>
+  <div class="code-stack">
+    <div class="code">
+      <p class="file">.cicd.yml</p>
+<pre><span class="c"># 배포 설정 레포지토리</span>
+<span class="k">deploy</span>:
+  <span class="k">apps</span>:
+    - <span class="k">path</span>: apps/web/overlays/main
+      <span class="k">namespace</span>: web
+    - <span class="k">path</span>: apps/web/overlays/edge
+      <span class="k">namespace</span>: web
+      <span class="k">cluster</span>: <span class="s">edge</span></pre>
+    </div>
+    <div class="code">
+      <p class="file">레포지토리 구조</p>
+<pre>apps/
+  web/
+    base/              <span class="c"># 공통 Deployment, Service</span>
+    overlays/
+      main/            <span class="c"># 클러스터별 replicas, 태그</span>
+      edge/
+clusters/
+  main/                <span class="c"># Namespace, Ingress, CRD …</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ tour -->
+<section id="tour" class="wrap sec">
+  <p class="kicker">둘러보기</p>
+  <h2>네 가지 도구가 하던 일, 한 곳에서.</h2>
 
   <div class="area">
     <div class="text">
       <p class="tag">소스코드 <span>GitLab · GitHub 역할</span></p>
       <h3>Git 레포지토리</h3>
-      <p>커밋, 브랜치, 태그, 파일, 비교를 웹에서 봐요. <code>git push</code> 하면 파이프라인이 돌고, 레포지토리는 그룹에 들어가서 그룹 멤버 권한과 변수를 같이 써요. git bundle, zip, tar.gz 로 내보내고 다른 서버에서 가져올 수 있어요.</p>
-      <p class="move">커지면 → GitLab / GitHub 로 모든 브랜치와 태그를 push (강제 push·삭제 없음)</p>
+      <p>커밋, 브랜치, 태그, 파일, 비교를 웹에서 봐요. 레포지토리는 그룹에 들어가서 멤버 권한과 변수를 같이 써요. git bundle, zip, tar.gz 로 내보내고 가져와요.</p>
     </div>
     <figure class="shot"><img src="images/v17-02-repo.webp" width="1360" height="900" alt="레포지토리 화면: 파일 목록, 최근 커밋, 파이프라인 상태" loading="lazy"></figure>
   </div>
@@ -54,8 +182,7 @@
     <div class="text">
       <p class="tag">CI <span>GitLab CI · GitHub Actions 역할</span></p>
       <h3>push 하면 파이프라인</h3>
-      <p><code>.gitlab-ci.yml</code> 문법(stages, rules, needs, extends, parallel matrix, 수동 job)을 그대로 읽어요. job 은 클러스터 안의 Pod 로 돌고, 이미지는 rootless BuildKit 과 레지스트리 캐시로 빌드해요. 로그는 실시간.</p>
-      <p class="move">커지면 → GitLab CI 는 파일을 거의 그대로, GitHub Actions 는 workflow 로 바꿔서 받기</p>
+      <p>job 은 클러스터 안의 Pod 로 돌고, 이미지는 rootless BuildKit 과 레지스트리 캐시로 빌드해요. stage 별 job 과 로그를 실시간으로 봐요.</p>
     </div>
     <figure class="shot"><img src="images/v17-03-pipeline.webp" width="1360" height="900" alt="파이프라인 화면: stage 별 job 과 실시간 로그" loading="lazy"></figure>
   </div>
@@ -64,18 +191,16 @@
     <div class="text">
       <p class="tag">이미지 <span>Harbor 역할</span></p>
       <h3>내장 OCI 레지스트리</h3>
-      <p>폴더 → 레포지토리 → 아티팩트(태그) 순서로 봐요. 레이어, 빌드 히스토리, Pull 수, 멀티 플랫폼, 오래된 태그 자동 정리. 클러스터 노드는 읽기 전용 자격증명으로만 pull 해요. 이미지를 tar 로 내보내고 가져올 수도 있어요.</p>
-      <p class="move">커지면 → Harbor 나 다른 OCI 레지스트리로 태그를 골라 복사 (있는 레이어는 건너뜀)</p>
+      <p>레이어, 빌드 히스토리, Pull 수, 멀티 플랫폼, 오래된 태그 자동 정리. 노드는 읽기 전용 자격증명으로만 pull 해요.</p>
     </div>
     <figure class="shot"><img src="images/v17-04-registry.webp" width="1360" height="900" alt="이미지 레포지토리 화면: 태그와 크기, Pull 수" loading="lazy"></figure>
   </div>
 
   <div class="area flip">
     <div class="text">
-      <p class="tag">배포 (CD) <span>Argo CD 역할</span></p>
-      <h3>kustomize 레포지토리가 곧 배포 상태</h3>
-      <p>빌드가 끝나면 새 이미지 태그를 배포 설정 레포지토리에 커밋하고 클러스터에 맞춰요. 리소스 트리, Git↔클러스터 Diff, Sync 기록, 롤백, 자동 Sync, 드리프트 감시까지.</p>
-      <p class="move">커지면 → Argo CD Application · AppProject YAML 로 받기 (환경마다 다른 클러스터 지정)</p>
+      <p class="tag">배포 <span>Argo CD 역할</span></p>
+      <h3>Sync, Diff, 리소스 트리</h3>
+      <p>Health 와 Sync 상태, Git↔클러스터 Diff, Sync 기록, 롤백, 자동 Sync. 앱 카드에 어느 클러스터인지 표시돼요.</p>
     </div>
     <figure class="shot"><img src="images/v17-05-cd.webp" width="1360" height="900" alt="배포 상세 화면: Health, Sync 상태와 리소스 트리" loading="lazy"></figure>
   </div>
@@ -84,94 +209,97 @@
     <div class="text">
       <p class="tag">모니터링</p>
       <h3>노드, 네임스페이스, Pod</h3>
-      <p>CPU, 메모리, 재시작과 최근 6시간 그래프. 네임스페이스를 누르면 그 그룹만 걸러 봐요. 실패, 배포, 드리프트는 Slack, Discord, Telegram, 웹훅으로 알려요.</p>
+      <p>CPU, 메모리, 재시작과 최근 6시간 그래프. 클러스터를 골라 보고, 네임스페이스를 누르면 그 그룹만 걸러 봐요.</p>
     </div>
     <figure class="shot"><img src="images/v17-06-monitor.webp" width="1360" height="900" alt="모니터링 화면: 노드와 네임스페이스 사용량 그래프" loading="lazy"></figure>
   </div>
 </section>
 
-<section id="groups" class="band">
+<!-- ============================================================ ops -->
+<section class="band sec">
   <div class="wrap">
-    <h2>그룹 = 네임스페이스 + 소스코드 + 이미지 + 배포 설정</h2>
-    <p class="sub">서비스 하나에 필요한 것을 그룹 하나로 묶어요. 멤버 권한(Owner, Developer, Viewer)과 CI 변수도 그룹에서 정해요.</p>
-    <div class="cols">
-      <div class="card"><b>소스코드</b><p>앱 레포지토리. push 하면 빌드하고 이미지 태그를 올려요.</p></div>
-      <div class="card"><b>이미지</b><p>그 레포지토리가 만든 이미지. 지금 배포 중인 태그가 표시돼요.</p></div>
-      <div class="card"><b>배포 설정</b><p>kustomize 레포지토리. 경로 하나가 네임스페이스 하나예요.</p></div>
-      <div class="card"><b>네임스페이스</b><p>dev, prod 처럼 환경별로. 모니터링도 여기 기준으로 걸러요.</p></div>
+    <p class="kicker">운영에 필요한 것</p>
+    <h2>작아도 장난감은 아니에요.</h2>
+    <div class="grid3 feats">
+      <div class="card"><h3>액세스 토큰</h3><p>GitLab 식 스코프(read/write_repository, read/write/delete_registry). 개인 · 그룹 · 레포지토리 토큰, 만료일과 만료 전 알림.</p></div>
+      <div class="card"><h3>알림과 웹훅</h3><p>파이프라인 실패, 배포, 드리프트, 앱 상태, 파드 재시작(OOM · 크래시), 에러 로그. Slack · Discord · Telegram · 웹훅.</p></div>
+      <div class="card"><h3>외부 로그인</h3><p>GitLab, GitHub, Google, Keycloak 등 OAuth / OIDC. 아이디/비밀번호 로그인도 그대로.</p></div>
+      <div class="card"><h3>배포 보안</h3><p>배포 설정 레포지토리는 자기 네임스페이스 안만 바꿔요 (Argo CD AppProject 처럼). 클러스터 공용 설정은 허용한 레포지토리만.</p></div>
+      <div class="card"><h3>소스 없는 배포</h3><p><code>nginx</code>, <code>redis</code> 같은 공개 이미지도 같은 GitOps 흐름으로 배포하고 관리해요.</p></div>
+      <div class="card"><h3>감사 로그 · 백업</h3><p>누가 무엇을 했는지 기록하고, 레포지토리와 이미지를 파일로 내보내고 가져와요.</p></div>
     </div>
-    <figure class="shot"><img src="images/v17-07-group.webp" width="1360" height="900" alt="그룹 화면: 소스코드, 이미지, 배포 설정, 네임스페이스를 한 번에" loading="lazy"></figure>
   </div>
 </section>
 
-<section id="grow" class="wrap">
-  <h2>작게 시작하고, 커지면 나눠요</h2>
-  <p class="sub">처음부터 도구 네 개와 클러스터 여러 개를 운영할 필요는 없어요. 팀과 서비스가 커지는 만큼만 떼어내면 돼요. 옮기는 동안 여기서는 아무것도 지우지 않으니 그대로 계속 쓸 수 있어요.</p>
-  <ol class="steps">
-    <li>
-      <span class="n">1</span>
-      <h3>서버 하나, 클러스터 하나</h3>
-      <p>songkim-cicd 하나가 소스, CI, 이미지, 배포를 다 맡아요. 클러스터 하나에 dev, prod 네임스페이스를 나눠 써요.</p>
-    </li>
-    <li>
-      <span class="n">2</span>
-      <h3>클러스터를 나눌 때</h3>
-      <p>Argo CD 로 받을 때 <code>prod=https://prod-api:6443</code> 처럼 환경마다 클러스터를 정하면, 경로나 네임스페이스 이름을 보고 앱마다 맞는 클러스터로 보내는 Application 이 만들어져요.</p>
-    </li>
-    <li>
-      <span class="n">3</span>
-      <h3>영역별로 원래 도구로</h3>
-      <p>소스와 CI 는 GitLab 이나 GitHub, 이미지는 Harbor, 배포는 Argo CD. 그룹 화면의 <b>외부 도구로 이어 쓰기</b> 에서 영역마다 따로, 원할 때 옮겨요.</p>
-    </li>
-  </ol>
-  <figure class="shot"><img src="images/v17-08-move.webp" width="1360" height="900" alt="외부 도구로 이어 쓰기 화면: 소스코드, CI, 이미지, 배포 네 영역과 Argo CD YAML 결과" loading="lazy"></figure>
-  <table class="map">
-    <thead><tr><th>영역</th><th>여기서는</th><th>옮겨 갈 곳</th><th>옮기는 방법</th></tr></thead>
-    <tbody>
-      <tr><td>소스코드</td><td>내장 Git</td><td>GitLab, GitHub, Gitea</td><td>모든 브랜치·태그 push</td></tr>
-      <tr><td>CI</td><td>.gitlab-ci.yml 실행</td><td>GitLab CI, GitHub Actions</td><td>.gitlab-ci.yml 그대로 + 빌드 스크립트, 또는 workflow 변환</td></tr>
-      <tr><td>이미지</td><td>내장 OCI 레지스트리</td><td>Harbor, 아무 OCI 레지스트리</td><td>태그 골라 직접 복사</td></tr>
-      <tr><td>배포</td><td>kustomize Sync</td><td>Argo CD</td><td>Application · AppProject YAML</td></tr>
-    </tbody>
-  </table>
+<!-- ============================================================ compare -->
+<section id="compare" class="wrap sec">
+  <p class="kicker">비교</p>
+  <h2>같은 흐름, 띄울 것은 하나.</h2>
+  <div class="tbl">
+    <table class="map">
+      <thead><tr><th></th><th>GitLab + Harbor + Argo CD</th><th class="me">songkim-cicd</th></tr></thead>
+      <tbody>
+        <tr><td>설치할 것</td><td>서비스 3개와 각자의 DB · 캐시 · 차트</td><td class="me">바이너리 하나 (컨테이너 이미지 하나)</td></tr>
+        <tr><td>데이터</td><td>도구마다 PostgreSQL, Redis, 오브젝트 스토리지</td><td class="me">폴더 하나 (git, 레지스트리, 로그, SQLite)</td></tr>
+        <tr><td>로그인 · 권한</td><td>도구마다 따로 연동</td><td class="me">계정 하나로 웹, <code>git push</code>, <code>docker login</code></td></tr>
+        <tr><td>흐름 보기</td><td>세 화면을 오가며</td><td class="me">한 화면 흐름 막대</td></tr>
+        <tr><td>설정 문법</td><td>.gitlab-ci.yml, kustomize, Application</td><td class="me">같은 문법 (.gitlab-ci.yml, kustomize)</td></tr>
+        <tr><td>어울리는 곳</td><td>큰 조직, 많은 팀</td><td class="me">강의, 개인 프로젝트, 작은 팀</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">커지면 영역별로 원래 도구로 옮겨요. 소스는 GitLab · GitHub 로 push, 이미지는 Harbor 로 복사, 배포는 Argo CD YAML 로. 옮기는 동안 여기서는 아무것도 지우지 않아요.</p>
 </section>
 
-<section class="band">
+<!-- ============================================================ install -->
+<section id="install" class="band sec">
   <div class="wrap">
-    <h2>새 레포지토리 마법사</h2>
-    <p class="sub">Java(Spring Boot), Node.js, Rust, Python, Go 중 하나를 고르면 소스코드 레포지토리, 배포 설정 레포지토리, 파이프라인을 만들고 첫 배포까지 해요. 소스코드 없이 <code>nginx</code>, <code>redis</code> 같은 공개 이미지만 배포할 수도 있어요.</p>
-    <figure class="shot"><img src="images/v17-09-wizard.webp" width="1360" height="900" alt="새 레포지토리 마법사 화면" loading="lazy"></figure>
+    <p class="kicker">시작하기</p>
+    <h2>세 가지 방법.</h2>
+    <div class="grid3 install">
+      <div class="card">
+        <h3>구경하기</h3>
+        <p>PC 에서 cicd + 작은 k3s 를 한 번에.</p>
+<pre><code>git clone https://github.com/songkim-cicd/songkim-cicd-core
+cd songkim-cicd-core
+docker compose up -d</code></pre>
+      </div>
+      <div class="card">
+        <h3>Helm</h3>
+        <p>클러스터 안에 StatefulSet 으로.</p>
+<pre><code>helm install cicd ./songkim-cicd-helm \
+  -n cicd --create-namespace \
+  --set token=$(openssl rand -hex 24)</code></pre>
+      </div>
+      <div class="card">
+        <h3>kustomize</h3>
+        <p>같은 설치를 GitOps 답게.</p>
+<pre><code>cd songkim-cicd-kustomize/overlays/prod
+cp cicd.env.example cicd.env
+kubectl apply -k .</code></pre>
+      </div>
+    </div>
+    <p class="note">이미지: <a href="https://hub.docker.com/r/kimc1992/songkim-cicd"><code>docker.io/kimc1992/songkim-cicd:0.1.0</code></a> · 자세한 순서는 <a href="install.md">설치 안내</a></p>
   </div>
 </section>
 
-<section id="specs" class="wrap">
-  <h2>가볍게</h2>
-  <dl class="specs">
-    <div><dt>약 7MB</dt><dd>Rust 바이너리 하나, 웹 UI 내장</dd></div>
-    <div><dt>수 MB</dt><dd>대기 중 메모리, CPU 거의 0</dd></div>
-    <div><dt>폴더 하나</dt><dd>git, 레지스트리, 로그, SQLite</dd></div>
-    <div><dt>15개 언어</dt><dd>라이트·다크 테마, 오른쪽→왼쪽 언어</dd></div>
-  </dl>
-  <figure class="shot"><img src="images/v17-10-dark.webp" width="1360" height="900" alt="다크 모드 소스 화면" loading="lazy"></figure>
-</section>
-
-<section class="wrap last">
+<!-- ============================================================ repos -->
+<section class="wrap sec last">
   <h2>레포지토리</h2>
-  <table class="map">
-    <tbody>
-      <tr><td><code>songkim-cicd-core</code></td><td>서버(Rust) + 웹 UI(React/TS/Tailwind), Dockerfile, docker compose 데모</td></tr>
-      <tr><td><code>songkim-cicd-helm</code></td><td>클러스터 설치용 Helm 차트</td></tr>
-      <tr><td><code>songkim-cicd-kustomize</code></td><td>같은 설치를 kustomize 로</td></tr>
-      <tr><td><code>songkim-cicd-landing</code></td><td>이 사이트 (이 페이지도 songkim-cicd Pages 가 보여주고 있어요)</td></tr>
-    </tbody>
-  </table>
-  <div class="cta">
-    <a class="btn" href="install.md">설치하기</a>
-    <a class="btn ghost" href="index.md">텍스트 버전</a>
+  <div class="repos">
+    <a href="https://github.com/songkim-cicd/songkim-cicd-core"><b>songkim-cicd-core</b><span>서버(Rust) + 웹 UI, Dockerfile, docker compose 데모</span></a>
+    <a href="https://github.com/songkim-cicd/songkim-cicd-helm"><b>songkim-cicd-helm</b><span>클러스터 설치용 Helm 차트</span></a>
+    <a href="https://github.com/songkim-cicd/songkim-cicd-kustomize"><b>songkim-cicd-kustomize</b><span>같은 설치를 kustomize 로</span></a>
+    <a href="https://github.com/songkim-cicd/songkim-cicd-landing"><b>songkim-cicd-landing</b><span>이 사이트 · songkim-cicd Pages 가 보여주고 있어요</span></a>
   </div>
 </section>
 </main>
 
-<footer class="wrap foot">songkim-cicd · 바이너리 하나로 시작해서, 커지면 원래 도구로.</footer>
+<footer class="foot">
+  <div class="wrap row">
+    <span>songkim-cicd 0.1.0 · 바이너리 하나로 시작해서, 커지면 원래 도구로.</span>
+    <a href="index.md">텍스트 버전</a>
+  </div>
+</footer>
 </body>
 </html>

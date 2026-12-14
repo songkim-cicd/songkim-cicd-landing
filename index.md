@@ -1,10 +1,12 @@
-# songkim-cicd
+# songkim-cicd 0.1.0
 
-**GitLab + GitLab CI + Harbor + ArgoCD 를 바이너리 하나로.** 저렴한 서버 한 대와 쿠버네티스 클러스터 하나면 소스 관리부터 빌드, 이미지 저장, 배포, 모니터링까지 끝나요.
+**작지만 빠진 것 없는 GitOps CI/CD.** 강의, 개인 프로젝트, 작은 팀을 위해 소스, CI, 이미지 레지스트리, GitOps 배포를 Rust 바이너리 하나에 담았어요. GitLab, Harbor, Argo CD 를 따로 띄우지 않고도 `git push` 부터 클러스터 배포까지 전체 흐름을 한 화면에서 보고 배워요.
 
-- 바이너리 약 7MB, 대기 중 메모리 수 MB · CPU 거의 0
-- 데이터는 폴더 하나 (git 레포, 레지스트리, 로그, SQLite)
-- 웹 UI 내장, 15개 언어, 라이트/다크 테마
+- GitOps: 빌드가 끝나면 이미지 태그를 배포 설정(kustomize) 레포지토리에 커밋하고, 그 커밋을 클러스터에 맞춰요
+- 멀티 클러스터: cicd 가 있는 클러스터가 `main`, kubeconfig 로 클러스터를 더 붙이고 앱마다 `cluster:` 로 골라요
+- 바이너리 약 11MB, 웹 UI 내장, 데이터는 폴더 하나 (git 레포, 레지스트리, 로그, SQLite)
+- 15개 언어, 라이트/다크 테마
+- 이미지: `docker.io/kimc1992/songkim-cicd:0.1.0`
 
 [디자인 버전](./) · [설치하기](install.md) · [Helm 차트](install.md#helm) · [kustomize](install.md#kustomize)
 
